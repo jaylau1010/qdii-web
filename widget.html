@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+<script>
+// Minimal page for Scriptable WebView decryption.
+// Usage: widget.html?t=TOKEN
+// After load, call evaluateJavaScript("window.WIDGET_DATA") to get JSON string.
+
+async function decryptData(encB64, token) {
+  const raw = Uint8Array.from(atob(encB64), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16);
+  const iv = raw.slice(16, 28);
+  const data = raw.slice(28);
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(token), 'PBKDF2', false, ['deriveKey']
+  );
+  const key = await crypto.subtle.deriveKey(
+    {name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256'},
+    keyMaterial, {name: 'AES-GCM', length: 256}, false, ['decrypt']
+  );
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, data);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function run() {
+  try {
+    const token = new URLSearchParams(location.search).get('t');
+    if (!token) { window.WIDGET_DATA = JSON.stringify({error: 'no token'}); return; }
+
+    const resp = await fetch('data.enc');
+    if (!resp.ok) { window.WIDGET_DATA = JSON.stringify({error: 'fetch failed'}); return; }
+    const encText = await resp.text();
+    const data = await decryptData(encText, token);
+
+    window.WIDGET_DATA = JSON.stringify({
+      updated: data.updated_at,
+      signal_date: data.signal_date,
+      signals: data.signals,
+      weights: data.target_weights,
+      version: data.config_version,
+    });
+  } catch (e) {
+    window.WIDGET_DATA = JSON.stringify({error: e.message});
+  }
+}
+run();
+</script>
+</body>
+</html>

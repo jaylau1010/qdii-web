@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1677FF">
+<link rel="manifest" href="manifest.json">
+<title>QDII 海外资产配置</title>
+<style>
+/* ── Reset ── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: #F5F5F5;
+  color: #1A1A1A;
+  max-width: 430px;
+  margin: 0 auto;
+  padding-bottom: 70px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Vars ── */
+:root {
+  --blue: #1677FF;
+  --blue-light: #E6F4FF;
+  --red: #CF1322;
+  --red-bg: #FFF1F0;
+  --green: #3F8600;
+  --green-bg: #F6FFED;
+  --amber: #D46B08;
+  --amber-bg: #FFF7E6;
+  --gray: #999;
+  --gray-light: #F5F5F5;
+  --border: #F0F0F0;
+  --card: #FFF;
+  --text1: #1A1A1A;
+  --text2: #666;
+  --text3: #999;
+}
+
+/* ── Utility ── */
+.num { font-family: "DIN Alternate", "Helvetica Neue", monospace; font-weight: 700; }
+.red { color: var(--red); }
+.green { color: var(--green); }
+.blue { color: var(--blue); }
+.gray { color: var(--gray); }
+.t2 { color: var(--text2); }
+.t3 { color: var(--text3); }
+.hide { display: none !important; }
+
+/* ── SVG Icons (inline) ── */
+.ico { display: inline-block; vertical-align: middle; }
+.ico svg { display: block; }
+
+/* ── Category Circle Icon ── */
+.cat-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #FFF; flex-shrink: 0;
+  letter-spacing: -0.5px;
+}
+.cat-icon.sm { width: 28px; height: 28px; border-radius: 7px; font-size: 10px; }
+
+/* Category colors */
+.bg-us  { background: #3B82F6; }
+.bg-nq  { background: #6366F1; }
+.bg-eu  { background: #8B5CF6; }
+.bg-jp  { background: #EC4899; }
+.bg-hk  { background: #F97316; }
+.bg-au  { background: #EAB308; }
+.bg-oil { background: #78716C; }
+.bg-bd  { background: #22C55E; }
+
+/* ── Card ── */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  margin: 12px 16px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.card-title {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title .more { font-size: 12px; color: var(--text3); cursor: pointer; }
+
+/* ── Header ── */
+.header {
+  background: var(--blue);
+  color: #FFF;
+  padding: 16px 16px 20px;
+}
+.header h1 { font-size: 18px; font-weight: 600; }
+.header p { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+/* ── Market Banner ── */
+.market-banner {
+  margin: -8px 16px 0;
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  position: relative;
+  z-index: 1;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.off { background: var(--gray); }
+.dot.on { background: #52C41A; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.market-banner span { font-size: 13px; color: var(--text2); }
+
+/* ── Alert Cards ── */
+.alert {
+  margin: 12px 16px;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.alert.success { background: var(--green-bg); border: 1px solid #B7EB8F; }
+.alert.warn { background: var(--amber-bg); border: 1px solid #FFD591; }
+.alert.danger { background: var(--red-bg); border: 1px solid #FFA39E; }
+.alert.info { background: var(--blue-light); border: 1px solid #91CAFF; }
+.alert-icon { flex-shrink: 0; width: 24px; height: 24px; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 14px; font-weight: 600; }
+.alert-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.alert-btn {
+  background: var(--blue); color: #FFF; border: none;
+  border-radius: 8px; padding: 8px 14px; font-size: 13px;
+  font-weight: 500; cursor: pointer; flex-shrink: 0;
+}
+
+/* ── Signal Grid ── */
+.sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sig-card {
+  background: var(--gray-light);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.sig-card:active { background: #ECECEC; }
+.sig-info { flex: 1; min-width: 0; }
+.sig-name { font-size: 13px; font-weight: 500; }
+.sig-weight { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
+  white-space: nowrap;
+}
+.badge.bull { background: var(--red-bg); color: var(--red); }
+.badge.bear { background: var(--green-bg); color: var(--green); }
+.badge.hold { background: #F5F5F5; color: var(--gray); }
+
+/* ── Alloc Bar (mini) ── */
+.alloc-bar {
+  height: 14px; border-radius: 7px; overflow: hidden;
+  display: flex; margin-top: 10px;
+}
+.alloc-bar div { height: 100%; }
+.alloc-labels { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+.alloc-label { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text2); }
+.alloc-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ── Portfolio Hero ── */
+.port-hero { text-align: center; padding: 20px 16px 8px; }
+.port-label { font-size: 13px; color: var(--text2); }
+.port-total { font-size: 38px; margin: 4px 0; letter-spacing: -1px; }
+.port-total .decimal { font-size: 20px; }
+.port-pnl { font-size: 14px; margin-top: 4px; }
+.port-stats {
+  display: flex; justify-content: space-around;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.port-stat { text-align: center; }
+.port-stat .label { font-size: 11px; color: var(--text3); }
+.port-stat .value { font-size: 15px; margin-top: 4px; }
+
+/* ── Chart ── */
+.chart-box {
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.chart-box svg { display: block; width: 100%; }
+.chart-tabs {
+  display: flex; gap: 0; margin-bottom: 8px;
+}
+.chart-tab {
+  flex: 1; text-align: center; padding: 6px 0;
+  font-size: 12px; color: var(--text3);
+  border-bottom: 2px solid transparent; cursor: pointer;
+}
+.chart-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+/* ── Pie ── */
+.pie-wrap { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.pie-svg { width: 120px; height: 120px; flex-shrink: 0; }
+.pie-legend { flex: 1; }
+.pie-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 6px; }
+.pie-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Target vs Actual bars ── */
+.deviation-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; font-size: 12px;
+}
+.deviation-label { width: 50px; text-align: right; color: var(--text2); flex-shrink: 0; }
+.deviation-bars { flex: 1; position: relative; height: 16px; }
+.deviation-bar {
+  height: 7px; border-radius: 3px; position: absolute;
+}
+.deviation-bar.target { background: #D9D9D9; top: 0; }
+.deviation-bar.actual { top: 9px; }
+.deviation-pct { width: 36px; text-align: right; flex-shrink: 0; }
+
+/* ── Holding List ── */
+.holding { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.holding:last-child { border-bottom: none; }
+.holding-l { flex: 1; }
+.holding-name { font-size: 14px; font-weight: 500; }
+.holding-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.holding-r { text-align: right; }
+.holding-val { font-size: 15px; }
+.holding-pnl { font-size: 12px; margin-top: 2px; }
+.channel-tag {
+  display: inline-block; font-size: 10px; padding: 1px 5px;
+  border-radius: 3px; background: var(--blue-light); color: var(--blue);
+  margin-right: 4px;
+}
+
+/* ── Heatmap ── */
+.heatmap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.heatmap table { border-collapse: collapse; min-width: 360px; width: 100%; }
+.heatmap th, .heatmap td { padding: 5px 2px; text-align: center; font-size: 11px; }
+.heatmap th { color: var(--text3); font-weight: 400; }
+.heatmap td { border-radius: 4px; }
+.heatmap .yr { font-weight: 600; color: var(--text2); text-align: right; padding-right: 6px; }
+
+/* ── PnL bars ── */
+.pnl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pnl-name { width: 70px; font-size: 12px; color: var(--text2); text-align: right; flex-shrink: 0; }
+.pnl-bar-wrap { flex: 1; height: 18px; position: relative; }
+.pnl-bar {
+  height: 100%; border-radius: 4px; position: absolute; top: 0;
+  display: flex; align-items: center; padding: 0 6px;
+  font-size: 11px; color: #FFF; font-weight: 500;
+}
+.pnl-amount { width: 60px; font-size: 12px; text-align: right; flex-shrink: 0; }
+
+/* ── Trade Items ── */
+.trade { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.trade:last-child { border-bottom: none; }
+.trade-head { display: flex; align-items: center; justify-content: space-between; }
+.trade-fund { font-size: 14px; font-weight: 500; }
+.trade-ch { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.trade-action { font-size: 12px; padding: 2px 10px; border-radius: 10px; font-weight: 500; }
+.trade-action.buy { background: var(--red-bg); color: var(--red); }
+.trade-action.sell { background: var(--green-bg); color: var(--green); }
+.trade-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text3); }
+.trade-amt { font-size: 16px; margin-top: 4px; }
+
+/* ── Records ── */
+.record { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.record:last-child { border-bottom: none; }
+.record-date { font-size: 11px; color: var(--text3); }
+.record-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.record-desc { font-size: 13px; }
+.status { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.status.ok { background: var(--green-bg); color: var(--green); }
+.status.wait { background: var(--amber-bg); color: var(--amber); }
+
+/* ── Category Accordion ── */
+.cat-list { margin: 12px 16px; }
+.cat-card { background: var(--card); border-radius: 12px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.cat-head {
+  padding: 14px 16px; display: flex; align-items: center;
+  justify-content: space-between; cursor: pointer;
+}
+.cat-head:active { background: #FAFAFA; }
+.cat-left { display: flex; align-items: center; gap: 10px; }
+.cat-name { font-size: 15px; font-weight: 500; }
+.cat-sig-text { font-size: 12px; margin-top: 2px; }
+.cat-body { padding: 0 16px 16px; display: none; }
+.cat-body.open { display: block; }
+.cat-explain {
+  border-radius: 8px; padding: 12px; font-size: 13px;
+  margin-bottom: 12px; line-height: 1.6;
+}
+.cat-explain.bull { background: var(--blue-light); color: #0958D9; }
+.cat-explain.bear { background: var(--green-bg); color: var(--green); }
+.cat-explain.hold { background: #F5F5F5; color: var(--text2); }
+.cat-explain.excluded { background: var(--red-bg); color: var(--red); }
+.cat-metrics {
+  display: flex; justify-content: space-around;
+  padding: 10px 0; margin-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.cat-metric { text-align: center; }
+.cat-metric .label { font-size: 11px; color: var(--text3); }
+.cat-metric .value { font-size: 16px; margin-top: 2px; }
+
+/* ── Signal Timeline ── */
+.sig-timeline { height: 20px; border-radius: 4px; overflow: hidden; display: flex; margin: 8px 0; }
+.sig-seg { height: 100%; }
+.sig-seg.bull-seg { background: var(--red); opacity: 0.6; }
+.sig-seg.bear-seg { background: var(--green); opacity: 0.6; }
+.sig-seg.hold-seg { background: #D9D9D9; }
+.sig-timeline-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); }
+
+/* ── Button ── */
+.btn {
+  width: 100%; border: none; border-radius: 10px;
+  padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 16px;
+}
+.btn.primary { background: var(--blue); color: #FFF; }
+.btn.primary:active { opacity: .85; }
+.btn.outline { background: transparent; color: var(--blue); border: 1px solid var(--blue); margin-top: 10px; font-size: 14px; padding: 12px; }
+
+/* ── Steps ── */
+.steps { display: flex; gap: 12px; margin-top: 12px; }
+.step { flex: 1; text-align: center; }
+.step-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--blue-light); margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-title { font-size: 13px; font-weight: 600; }
+.step-desc { font-size: 11px; color: var(--text3); margin-top: 4px; line-height: 1.4; }
+
+/* ── About ── */
+.about-section { padding: 0 0 12px; }
+.about-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.about-text { font-size: 13px; color: var(--text2); line-height: 1.8; }
+.faq { margin-bottom: 12px; }
+.faq-q { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.faq-a { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.risk-box {
+  background: var(--amber-bg); border-radius: 8px;
+  padding: 12px; font-size: 12px; color: var(--amber); line-height: 1.6;
+}
+
+/* ── Tab Bar ── */
+.tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; padding: 6px 0 env(safe-area-inset-bottom, 8px); z-index: 100;
+}
+.tab { flex: 1; text-align: center; padding: 4px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tab svg { margin: 0 auto; display: block; }
+.tab-label { font-size: 10px; margin-top: 2px; }
+.tab.active svg { color: var(--blue); }
+.tab.active .tab-label { color: var(--blue); }
+.tab:not(.active) svg { color: var(--text3); }
+.tab:not(.active) .tab-label { color: var(--text3); }
+
+/* ── Pages ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Modal ── */
+.modal {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.5); z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.modal.hide { display: none; }
+.modal-box {
+  background: #FFF; border-radius: 16px 16px 0 0;
+  padding: 24px 20px env(safe-area-inset-bottom, 20px);
+  width: 100%; max-width: 430px;
+}
+.modal-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+.modal-input {
+  width: 100%; border: 1px solid #D9D9D9; border-radius: 10px;
+  padding: 14px 16px; font-size: 20px;
+  font-family: "DIN Alternate", monospace;
+  text-align: center; outline: none;
+}
+.modal-input:focus { border-color: var(--blue); }
+.modal-hint { font-size: 12px; color: var(--text3); margin-top: 8px; text-align: center; }
+
+/* ── Footer ── */
+.footer { text-align: center; padding: 16px; font-size: 11px; color: var(--text3); }
+
+/* ── Empty ── */
+.empty { text-align: center; padding: 48px 20px; }
+.empty-title { font-size: 16px; font-weight: 500; margin-top: 16px; }
+.empty-desc { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.6; }
+
+/* ── Channel Preference Toggle ── */
+.ch-toggle {
+  display: flex; gap: 0; border: 1px solid #D9D9D9; border-radius: 8px;
+  overflow: hidden; margin-bottom: 16px;
+}
+.ch-opt {
+  flex: 1; text-align: center; padding: 10px 8px;
+  font-size: 13px; cursor: pointer; background: #FFF;
+  border: none; transition: all .15s;
+}
+.ch-opt.active { background: var(--blue); color: #FFF; font-weight: 600; }
+.ch-opt:not(.active):active { background: #F0F0F0; }
+.ch-opt-desc { font-size: 11px; opacity: .7; margin-top: 2px; }
+.ch-opt.active .ch-opt-desc { opacity: .9; }
+
+/* ── Fund Status Tags ── */
+.fund-status {
+  display: inline-block; font-size: 10px; padding: 1px 6px;
+  border-radius: 3px; margin-left: 6px; vertical-align: middle;
+}
+.fund-status.open { background: var(--green-bg); color: var(--green); }
+.fund-status.limited { background: var(--amber-bg); color: var(--amber); }
+.fund-status.suspended { background: var(--red-bg); color: var(--red); }
+.fund-status.unavailable { background: #F5F5F5; color: var(--gray); }
+
+/* ── Fund Score Badge ── */
+.fund-score {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; color: var(--text3); margin-top: 3px;
+}
+.fund-score .score-val {
+  background: var(--blue-light); color: var(--blue);
+  padding: 1px 5px; border-radius: 3px; font-weight: 600;
+}
+.fund-score .corr-val {
+  background: var(--green-bg); color: var(--green);
+  padding: 1px 5px; border-radius: 3px;
+}
+
+/* ── Pool Expand ── */
+.pool-toggle {
+  font-size: 11px; color: var(--blue); cursor: pointer;
+  margin-top: 6px; user-select: none;
+}
+.pool-list {
+  display: none; margin-top: 6px; padding: 8px 10px;
+  background: #FAFAFA; border-radius: 6px; font-size: 12px;
+}
+.pool-list.open { display: block; }
+.pool-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 0; border-bottom: 1px solid var(--border);
+}
+.pool-item:last-child { border-bottom: none; }
+.pool-item.current { font-weight: 600; color: var(--blue); }
+.pool-item .pi-rank { width: 18px; color: var(--text3); font-size: 11px; }
+.pool-item .pi-name { flex: 1; }
+.pool-item .pi-ch { font-size: 10px; padding: 1px 4px; border-radius: 3px; margin-left: 4px; }
+.pi-ch.exchange { background: #EDE9FE; color: #7C3AED; }
+.pi-ch.otc { background: #FEF3C7; color: #D97706; }
+
+/* ── Auth Screen ── */
+.auth-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: #F5F5F5; z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-box {
+  text-align: center; padding: 40px 24px;
+  max-width: 320px; width: 100%;
+}
+.auth-box h2 { font-size: 20px; margin-bottom: 8px; }
+.auth-box p { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+.auth-input {
+  width: 100%; border: 1px solid #D9D9D9; border-radius: 10px;
+  padding: 14px 16px; font-size: 16px; text-align: center; outline: none;
+}
+.auth-input:focus { border-color: var(--blue); }
+.auth-btn {
+  width: 100%; background: var(--blue); color: #FFF; border: none;
+  border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 600;
+  cursor: pointer; margin-top: 12px;
+}
+.auth-error { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+
+/* ── Loading Screen ── */
+.loading-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: #F5F5F5; z-index: 400;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.loading-spinner {
+  width: 36px; height: 36px; border: 3px solid #E6E6E6;
+  border-top-color: var(--blue); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--text2); margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<!-- Auth Overlay -->
+<div id="auth-overlay" class="auth-overlay" style="display:none">
+  <div class="auth-box">
+    <h2>QDII 海外配置</h2>
+    <p>请输入访问密码</p>
+    <input id="auth-input" class="auth-input" type="password" placeholder="密码"
+           onkeydown="if(event.key==='Enter')doAuth()">
+    <button class="auth-btn" onclick="doAuth()">进入</button>
+    <div id="auth-error" class="auth-error">密码错误，请重试</div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">加载中...</div>
+</div>
+
+<!-- ==================== PAGE 1: 首页 ==================== -->
+<div id="page-home" class="page active">
+  <div class="header">
+    <h1>QDII 海外资产配置</h1>
+    <p>智能择时 — 告诉你买什么、买多少</p>
+  </div>
+
+  <div class="market-banner">
+    <div class="dot off"></div>
+    <span>周末休市 | 下次开市 03-03 (周一) | 北京时间 14:32</span>
+  </div>
+
+  <!-- ===== NOT INVESTED STATE ===== -->
+  <div id="home-new">
+    <!-- Welcome -->
+    <div class="card">
+      <div style="text-align:center;padding:16px 0 8px">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="38" stroke="#1677FF" stroke-width="2" fill="#E6F4FF"/>
+          <circle cx="25" cy="35" r="6" fill="#3B82F6"/>
+          <circle cx="40" cy="25" r="6" fill="#6366F1"/>
+          <circle cx="55" cy="35" r="6" fill="#EC4899"/>
+          <circle cx="40" cy="55" r="6" fill="#EAB308"/>
+          <path d="M25 35L40 25M40 25L55 35M55 35L40 55M40 55L25 35" stroke="#1677FF" stroke-width="1.5" opacity="0.4"/>
+        </svg>
+        <div style="font-size:18px;font-weight:600;margin-top:12px">开始投资海外资产</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:8px;line-height:1.7">
+          覆盖美股、欧股、日股、黄金、原油、债券 6 大类<br>
+          系统每天分析宏观数据，自动计算最优配置<br>
+          你只需要按指令下单，每月操作 1-2 次
+        </div>
+        <button class="btn primary" style="margin-top:20px" onclick="showModal()">输入金额，查看今日推荐</button>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="card">
+      <div class="card-title">怎么用？</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+          </div>
+          <div class="step-title">系统分析</div>
+          <div class="step-desc">每天分析62个宏观指标</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          </div>
+          <div class="step-title">生成指令</div>
+          <div class="step-desc">告诉你买什么、买多少</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="step-title">你去下单</div>
+          <div class="step-desc">在天天基金或券商执行</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signal Preview -->
+    <div class="card">
+      <div class="card-title">
+        <span>今日市场信号</span>
+        <span class="more" onclick="switchTab(2)">查看详情 ›</span>
+      </div>
+      <div class="sig-grid" id="sig-grid-ref">
+        <!-- filled by same grid as invested state -->
+      </div>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text2)">
+        4 个品类看多 / 2 个品类看空 / 1 个固定持有
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FIRSTBUY STATE (generated but not executed) ===== -->
+  <div id="home-firstbuy" class="hide">
+    <div class="alert warn">
+      <div class="alert-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D46B08" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">有待执行的建仓指令</div>
+        <div class="alert-desc">5 只基金等待你去天天基金/券商下单</div>
+      </div>
+      <button class="alert-btn" onclick="switchTab(1)">去执行</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>今日信号</span>
+        <span class="more" onclick="switchTab(2)">品类详情 ›</span>
+      </div>
+      <div class="sig-grid" id="sig-grid-firstbuy"></div>
+    </div>
+  </div>
+
+  <!-- ===== PENDING STATE (executed, waiting T+2 confirm) ===== -->
+  <div id="home-pending" class="hide">
+    <div class="alert info">
+      <div class="alert-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">等待净值确认 (T+2)</div>
+        <div class="alert-desc">场外基金预计 2026-03-05 确认份额</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>今日信号</span>
+        <span class="more" onclick="switchTab(2)">品类详情 ›</span>
+      </div>
+      <div class="sig-grid" id="sig-grid-pending"></div>
+    </div>
+  </div>
+
+  <!-- ===== INVESTED STATE ===== -->
+  <div id="home-invested" class="hide">
+    <!-- Action Alert -->
+    <div class="alert success">
+      <div class="alert-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3F8600" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">一切正常，无需操作</div>
+        <div class="alert-desc">下次调仓: 2026-03-10 (还有 6 个交易日)</div>
+      </div>
+    </div>
+
+    <!-- Signal Grid -->
+    <div class="card">
+      <div class="card-title">
+        <span>今日信号</span>
+        <span class="more" onclick="switchTab(2)">品类详情 ›</span>
+      </div>
+      <div class="sig-grid" id="sig-grid-main"></div>
+    </div>
+
+    <!-- Quick Portfolio -->
+    <div class="card">
+      <div class="card-title">
+        <span>我的持仓</span>
+        <span class="more" onclick="switchTab(1)">详情 ›</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span class="num" style="font-size:24px">108,420.56</span>
+        <span class="num red" style="font-size:14px">+8,420.56 (+8.42%)</span>
+      </div>
+      <!-- Mini alloc bar -->
+      <div class="alloc-bar">
+        <div style="width:28.3%;background:#3B82F6"></div>
+        <div style="width:24.1%;background:#6366F1"></div>
+        <div style="width:18.7%;background:#EC4899"></div>
+        <div style="width:16.2%;background:#EAB308"></div>
+        <div style="width:12.7%;background:#22C55E"></div>
+      </div>
+      <div class="alloc-labels">
+        <div class="alloc-label"><div class="alloc-dot" style="background:#3B82F6"></div>标普 28%</div>
+        <div class="alloc-label"><div class="alloc-dot" style="background:#6366F1"></div>纳指 24%</div>
+        <div class="alloc-label"><div class="alloc-dot" style="background:#EC4899"></div>日经 19%</div>
+        <div class="alloc-label"><div class="alloc-dot" style="background:#EAB308"></div>黄金 16%</div>
+        <div class="alloc-label"><div class="alloc-dot" style="background:#22C55E"></div>债券 13%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">数据加载中...</div>
+</div>
+
+<!-- ==================== PAGE 2: 我的组合 ==================== -->
+<div id="page-portfolio" class="page">
+  <div class="header">
+    <h1>我的组合</h1>
+    <p>实盘持仓跟踪</p>
+  </div>
+
+  <!-- STATE: NOT INVESTED -->
+  <div id="port-empty">
+    <div class="empty">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#D9D9D9" stroke-width="1.5">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+      </svg>
+      <div class="empty-title">还没有开始投资</div>
+      <div class="empty-desc">在首页输入金额，系统自动计算最优配置</div>
+      <button class="btn primary" style="max-width:200px;margin:16px auto 0" onclick="switchTab(0)">去首页开始</button>
+    </div>
+  </div>
+
+  <!-- STATE: FIRST BUY INSTRUCTIONS (dynamically generated by JS) -->
+  <div id="port-firstbuy" class="hide"></div>
+
+  <!-- STATE: PENDING CONFIRMATION (after user executed trades) -->
+  <div id="port-pending" class="hide">
+    <div class="alert info">
+      <div class="alert-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">等待净值确认中</div>
+        <div class="alert-desc">场外基金预计 2026-03-05 (T+2) 确认份额</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="text-align:center;padding:16px 0">
+        <div class="t2" style="font-size:13px">投资金额</div>
+        <div class="num" style="font-size:32px;margin:4px 0" id="pending-amount">¥10,000</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:8px;line-height:1.6">
+          你的 <span id="pending-count">5</span> 笔买入指令已标记为已执行。<br>
+          场外基金需要 T+1~T+2 个交易日确认净值和份额。<br>
+          确认后系统会自动更新你的持仓数据。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">待确认订单</div>
+      <div class="record">
+        <div class="record-date">2026-03-01 (周六) 提交</div>
+        <div class="record-row">
+          <div class="record-desc">首次建仓 · 5只基金 · ¥100,000</div>
+          <span class="status wait">待确认</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="text-align:center;padding:12px 0">
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">
+          确认完成后，你的组合页面将显示完整的持仓数据、<br>
+          收益走势、资产配置等所有图表。
+        </div>
+        <button class="btn outline" style="max-width:200px;margin:12px auto 0" onclick="goInvested()">
+          模拟确认完成 (演示用)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVESTED -->
+  <div id="port-full" class="hide">
+    <!-- Rebal Alert -->
+    <div class="alert warn">
+      <div class="alert-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D46B08" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">距下次调仓还有 6 天</div>
+        <div class="alert-desc">上次调仓: 2026-02-19</div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="port-hero">
+        <div class="port-label">总资产 (元)</div>
+        <div class="port-total num">108,420<span class="decimal">.56</span></div>
+        <div class="port-pnl">累计盈亏 <span class="num red">+8,420.56 (+8.42%)</span></div>
+      </div>
+      <div class="port-stats">
+        <div class="port-stat"><div class="label">累计投入</div><div class="value num">100,000</div></div>
+        <div class="port-stat"><div class="label">持有基金</div><div class="value num">5 <span style="font-size:11px;color:var(--text3)">只</span></div></div>
+        <div class="port-stat"><div class="label">现金余额</div><div class="value num">2,156</div></div>
+      </div>
+    </div>
+
+    <!-- CHART 1: Portfolio Value Over Time -->
+    <div class="card">
+      <div class="card-title">资产走势</div>
+      <div class="chart-tabs">
+        <div class="chart-tab">近1月</div>
+        <div class="chart-tab">近3月</div>
+        <div class="chart-tab">近6月</div>
+        <div class="chart-tab active">全部</div>
+      </div>
+      <div class="chart-box">
+        <svg viewBox="0 0 400 180" preserveAspectRatio="none" style="height:180px">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1677FF" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#1677FF" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="0" y1="45" x2="400" y2="45" stroke="#F0F0F0" stroke-width="0.5"/>
+          <line x1="0" y1="90" x2="400" y2="90" stroke="#F0F0F0" stroke-width="0.5"/>
+          <line x1="0" y1="135" x2="400" y2="135" stroke="#F0F0F0" stroke-width="0.5"/>
+          <!-- Benchmark -->
+          <polyline fill="none" stroke="#D9D9D9" stroke-width="1.5" stroke-dasharray="4,3"
+            points="0,135 40,132 80,125 120,128 160,118 200,115 240,108 280,112 320,105 360,100 400,98"/>
+          <!-- My portfolio -->
+          <polyline fill="none" stroke="#1677FF" stroke-width="2"
+            points="0,135 40,128 80,115 120,105 160,88 200,80 240,72 280,85 320,65 360,55 400,40"/>
+          <polygon fill="url(#g1)"
+            points="0,180 0,135 40,128 80,115 120,105 160,88 200,80 240,72 280,85 320,65 360,55 400,40 400,180"/>
+          <!-- Labels -->
+          <text x="4" y="14" font-size="10" fill="#999">¥</text>
+          <text x="4" y="48" font-size="9" fill="#999">108k</text>
+          <text x="4" y="93" font-size="9" fill="#999">104k</text>
+          <text x="4" y="138" font-size="9" fill="#999">100k</text>
+          <text x="20" y="175" font-size="9" fill="#999">2026-01</text>
+          <text x="180" y="175" font-size="9" fill="#999">02</text>
+          <text x="360" y="175" font-size="9" fill="#999">03</text>
+        </svg>
+      </div>
+      <div style="display:flex;justify-content:center;gap:20px;margin-top:8px;font-size:11px;color:var(--text3)">
+        <span><span style="display:inline-block;width:16px;height:2px;background:#1677FF;vertical-align:middle;margin-right:4px"></span>我的组合</span>
+        <span><span style="display:inline-block;width:16px;height:2px;background:#D9D9D9;vertical-align:middle;margin-right:4px;border-top:1px dashed #D9D9D9"></span>等权持有</span>
+      </div>
+    </div>
+
+    <!-- CHART 2: Asset Allocation Pie -->
+    <div class="card">
+      <div class="card-title">资产配置</div>
+      <div class="pie-wrap">
+        <svg class="pie-svg" viewBox="-1.2 -1.2 2.4 2.4">
+          <circle r="1" fill="transparent" stroke="#3B82F6" stroke-width="0.35"
+            stroke-dasharray="1.778 4.505" stroke-dashoffset="0" transform="rotate(-90)"/>
+          <circle r="1" fill="transparent" stroke="#6366F1" stroke-width="0.35"
+            stroke-dasharray="1.514 4.769" stroke-dashoffset="-1.778" transform="rotate(-90)"/>
+          <circle r="1" fill="transparent" stroke="#EC4899" stroke-width="0.35"
+            stroke-dasharray="1.175 5.108" stroke-dashoffset="-3.292" transform="rotate(-90)"/>
+          <circle r="1" fill="transparent" stroke="#EAB308" stroke-width="0.35"
+            stroke-dasharray="1.018 5.265" stroke-dashoffset="-4.467" transform="rotate(-90)"/>
+          <circle r="1" fill="transparent" stroke="#22C55E" stroke-width="0.35"
+            stroke-dasharray="0.798 5.485" stroke-dashoffset="-5.485" transform="rotate(-90)"/>
+          <text x="0" y="0" text-anchor="middle" font-size="0.35" fill="#666" dy="-0.05">持有</text>
+          <text x="0" y="0" text-anchor="middle" font-size="0.5" fill="#1A1A1A" font-weight="700" dy="0.35">5只</text>
+        </svg>
+        <div class="pie-legend">
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#3B82F6"></div>标普500 28.3%</div>
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#6366F1"></div>纳斯达克 24.1%</div>
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#EC4899"></div>日经225 18.7%</div>
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#EAB308"></div>黄金 16.2%</div>
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#22C55E"></div>债券 12.7%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART 3: Target vs Actual Weight -->
+    <div class="card">
+      <div class="card-title">
+        <span>权重偏差</span>
+        <span class="more t3" style="font-size:11px">上方灰色=目标 下方彩色=实际</span>
+      </div>
+      <div class="deviation-row">
+        <div class="deviation-label">标普</div>
+        <div class="deviation-bars">
+          <div class="deviation-bar target" style="width:56.6%;left:0"></div>
+          <div class="deviation-bar actual" style="width:54%;left:0;background:#3B82F6"></div>
+        </div>
+        <div class="deviation-pct t2">-1.3%</div>
+      </div>
+      <div class="deviation-row">
+        <div class="deviation-label">纳指</div>
+        <div class="deviation-bars">
+          <div class="deviation-bar target" style="width:48.2%;left:0"></div>
+          <div class="deviation-bar actual" style="width:50%;left:0;background:#6366F1"></div>
+        </div>
+        <div class="deviation-pct t2">+0.9%</div>
+      </div>
+      <div class="deviation-row">
+        <div class="deviation-label">日经</div>
+        <div class="deviation-bars">
+          <div class="deviation-bar target" style="width:37.4%;left:0"></div>
+          <div class="deviation-bar actual" style="width:35%;left:0;background:#EC4899"></div>
+        </div>
+        <div class="deviation-pct t2">-1.2%</div>
+      </div>
+      <div class="deviation-row">
+        <div class="deviation-label">黄金</div>
+        <div class="deviation-bars">
+          <div class="deviation-bar target" style="width:32.4%;left:0"></div>
+          <div class="deviation-bar actual" style="width:34%;left:0;background:#EAB308"></div>
+        </div>
+        <div class="deviation-pct t2">+0.8%</div>
+      </div>
+      <div class="deviation-row">
+        <div class="deviation-label">债券</div>
+        <div class="deviation-bars">
+          <div class="deviation-bar target" style="width:25.4%;left:0"></div>
+          <div class="deviation-bar actual" style="width:24%;left:0;background:#22C55E"></div>
+        </div>
+        <div class="deviation-pct t2">-0.7%</div>
+      </div>
+    </div>
+
+    <!-- Holdings -->
+    <div class="card">
+      <div class="card-title">持仓明细</div>
+      <div class="holding">
+        <div class="holding-l">
+          <div class="holding-name">博时标普500 (050025)</div>
+          <div class="holding-sub"><span class="channel-tag">场外</span>天天基金 · 目标28.3%</div>
+        </div>
+        <div class="holding-r">
+          <div class="holding-val num">30,676</div>
+          <div class="holding-pnl num red">+2,876 (+10.3%)</div>
+        </div>
+      </div>
+      <div class="holding">
+        <div class="holding-l">
+          <div class="holding-name">大成纳斯达克100 (000834)</div>
+          <div class="holding-sub"><span class="channel-tag">场外</span>天天基金 · 目标24.1%</div>
+        </div>
+        <div class="holding-r">
+          <div class="holding-val num">26,120</div>
+          <div class="holding-pnl num red">+3,120 (+13.6%)</div>
+        </div>
+      </div>
+      <div class="holding">
+        <div class="holding-l">
+          <div class="holding-name">日经ETF (513520)</div>
+          <div class="holding-sub"><span class="channel-tag" style="background:#FFF1F0;color:var(--red)">场内</span>国金VIP · 目标18.7%</div>
+        </div>
+        <div class="holding-r">
+          <div class="holding-val num">20,268</div>
+          <div class="holding-pnl num red">+1,068 (+5.6%)</div>
+        </div>
+      </div>
+      <div class="holding">
+        <div class="holding-l">
+          <div class="holding-name">博时黄金联接 (320013)</div>
+          <div class="holding-sub"><span class="channel-tag">场外</span>天天基金 · 目标16.2%</div>
+        </div>
+        <div class="holding-r">
+          <div class="holding-val num">17,568</div>
+          <div class="holding-pnl num red">+968 (+5.8%)</div>
+        </div>
+      </div>
+      <div class="holding">
+        <div class="holding-l">
+          <div class="holding-name">富国全球债券 (100050)</div>
+          <div class="holding-sub"><span class="channel-tag">场外</span>天天基金 · 目标12.7%</div>
+        </div>
+        <div class="holding-r">
+          <div class="holding-val num">11,632</div>
+          <div class="holding-pnl num red">+388 (+3.5%)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART 4: Drawdown -->
+    <div class="card">
+      <div class="card-title">
+        <span>回撤走势</span>
+        <span class="more t3" style="font-size:11px">从最高点回落的幅度</span>
+      </div>
+      <div class="chart-box">
+        <svg viewBox="0 0 400 120" style="height:120px">
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#CF1322" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#CF1322" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="0" x2="400" y2="0" stroke="#F0F0F0" stroke-width="0.5"/>
+          <line x1="0" y1="40" x2="400" y2="40" stroke="#F0F0F0" stroke-width="0.5"/>
+          <line x1="0" y1="80" x2="400" y2="80" stroke="#F0F0F0" stroke-width="0.5"/>
+          <text x="396" y="10" font-size="9" fill="#999" text-anchor="end">0%</text>
+          <text x="396" y="44" font-size="9" fill="#999" text-anchor="end">-5%</text>
+          <text x="396" y="84" font-size="9" fill="#999" text-anchor="end">-10%</text>
+          <!-- Drawdown area -->
+          <polygon fill="url(#g2)"
+            points="0,0 0,0 30,2 60,8 90,25 120,18 150,5 180,2 210,15 240,35 270,55 280,40 300,20 330,8 360,3 400,5 400,0"/>
+          <polyline fill="none" stroke="#CF1322" stroke-width="1.5" opacity="0.6"
+            points="0,0 30,2 60,8 90,25 120,18 150,5 180,2 210,15 240,35 270,55 280,40 300,20 330,8 360,3 400,5"/>
+          <!-- Max DD marker -->
+          <circle cx="270" cy="55" r="3" fill="#CF1322"/>
+          <text x="270" y="72" font-size="9" fill="#CF1322" text-anchor="middle">最大 -6.8%</text>
+          <!-- Dates -->
+          <text x="20" y="115" font-size="9" fill="#999">2026-01</text>
+          <text x="200" y="115" font-size="9" fill="#999">02</text>
+          <text x="380" y="115" font-size="9" fill="#999">03</text>
+        </svg>
+      </div>
+      <div style="display:flex;justify-content:space-around;margin-top:10px;font-size:12px">
+        <div style="text-align:center"><div class="t3" style="font-size:11px">当前回撤</div><div class="num red" style="margin-top:2px">-0.6%</div></div>
+        <div style="text-align:center"><div class="t3" style="font-size:11px">最大回撤</div><div class="num red" style="margin-top:2px">-6.8%</div></div>
+        <div style="text-align:center"><div class="t3" style="font-size:11px">发生日期</div><div class="t2" style="margin-top:2px;font-size:13px">02-15</div></div>
+      </div>
+    </div>
+
+    <!-- CHART 5: Monthly Returns Heatmap -->
+    <div class="card">
+      <div class="card-title">
+        <span>月度收益</span>
+        <span class="more t3" style="font-size:11px">红=盈利 绿=亏损</span>
+      </div>
+      <div class="heatmap">
+        <table>
+          <thead>
+            <tr>
+              <th></th><th>1月</th><th>2月</th><th>3月</th><th>4月</th><th>5月</th><th>6月</th>
+              <th>7月</th><th>8月</th><th>9月</th><th>10月</th><th>11月</th><th>12月</th><th>全年</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="yr">2026</td>
+              <td style="background:#FFF1F0;color:#CF1322">+3.2</td>
+              <td style="background:#FFF1F0;color:#CF1322">+2.1</td>
+              <td style="background:#F5F5F5;color:#999">--</td>
+              <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+              <td style="font-weight:600;color:#CF1322">+5.4</td>
+            </tr>
+            <tr>
+              <td class="yr">2025</td>
+              <td style="background:#FFF1F0;color:#CF1322">+1.8</td>
+              <td style="background:#F6FFED;color:#3F8600">-0.5</td>
+              <td style="background:#FFF1F0;color:#CF1322">+2.4</td>
+              <td style="background:#FFF1F0;color:#CF1322">+1.1</td>
+              <td style="background:#F6FFED;color:#3F8600">-1.2</td>
+              <td style="background:#FFF1F0;color:#CF1322">+0.8</td>
+              <td style="background:#FFF1F0;color:#CF1322">+3.1</td>
+              <td style="background:#F6FFED;color:#3F8600">-2.1</td>
+              <td style="background:#FFF1F0;color:#CF1322">+1.5</td>
+              <td style="background:#FFF1F0;color:#CF1322">+2.3</td>
+              <td style="background:#FFF1F0;color:#CF1322">+0.9</td>
+              <td style="background:#FFF1F0;color:#CF1322">+1.4</td>
+              <td style="font-weight:600;color:#CF1322">+11.8</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CHART 6: Per-Fund P&L -->
+    <div class="card">
+      <div class="card-title">各基金盈亏贡献</div>
+      <div class="pnl-row">
+        <div class="pnl-name">纳指</div>
+        <div class="pnl-bar-wrap"><div class="pnl-bar" style="width:78%;left:0;background:#6366F1">+3,120</div></div>
+        <div class="pnl-amount num red">+3,120</div>
+      </div>
+      <div class="pnl-row">
+        <div class="pnl-name">标普</div>
+        <div class="pnl-bar-wrap"><div class="pnl-bar" style="width:72%;left:0;background:#3B82F6">+2,876</div></div>
+        <div class="pnl-amount num red">+2,876</div>
+      </div>
+      <div class="pnl-row">
+        <div class="pnl-name">日经</div>
+        <div class="pnl-bar-wrap"><div class="pnl-bar" style="width:27%;left:0;background:#EC4899">+1,068</div></div>
+        <div class="pnl-amount num red">+1,068</div>
+      </div>
+      <div class="pnl-row">
+        <div class="pnl-name">黄金</div>
+        <div class="pnl-bar-wrap"><div class="pnl-bar" style="width:24%;left:0;background:#EAB308">+968</div></div>
+        <div class="pnl-amount num red">+968</div>
+      </div>
+      <div class="pnl-row">
+        <div class="pnl-name">债券</div>
+        <div class="pnl-bar-wrap"><div class="pnl-bar" style="width:10%;left:0;background:#22C55E">+388</div></div>
+        <div class="pnl-amount num red">+388</div>
+      </div>
+    </div>
+
+    <!-- Trade Records -->
+    <div class="card">
+      <div class="card-title">交易记录</div>
+      <div class="record">
+        <div class="record-date">2026-02-19 (周三)</div>
+        <div class="record-row">
+          <div class="record-desc">调仓 · 卖出油气, 加仓标普/日经</div>
+          <span class="status ok">已确认</span>
+        </div>
+      </div>
+      <div class="record">
+        <div class="record-date">2026-02-05 (周三)</div>
+        <div class="record-row">
+          <div class="record-desc">调仓 · 加仓纳指, 减仓黄金</div>
+          <span class="status ok">已确认</span>
+        </div>
+      </div>
+      <div class="record">
+        <div class="record-date">2026-01-22 (周三)</div>
+        <div class="record-row">
+          <div class="record-desc">首次建仓 · 5只基金</div>
+          <span class="status ok">已确认</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3: 品类详情 ==================== -->
+<div id="page-detail" class="page">
+  <div class="header">
+    <h1>品类详情</h1>
+    <p>每个品类的信号解读与走势分析</p>
+  </div>
+
+  <div class="cat-list">
+    <!-- SP500 -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-us">US</div>
+          <div>
+            <div class="cat-name">标普500</div>
+            <div class="cat-sig-text red">看多 · 信号 0.82 · 权重 28.3%</div>
+          </div>
+        </div>
+        <span class="badge bull">看多</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain bull">
+          <strong>为什么看多？</strong><br>
+          系统从 62 个宏观指标中选出 7 个最相关的，综合评分 0.82。评分高于 0.6 时看多，系统增配标普500。<br><br>
+          <strong>代表基金：</strong>博时标普500 (050025)<br>
+          <strong>最新净值：</strong>4.5123 (02-28)
+        </div>
+        <!-- CHART 7: NAV + Buy/Sell Points -->
+        <div class="card-title" style="margin-top:4px"><span>净值走势与买卖点</span></div>
+        <div class="chart-tabs">
+          <div class="chart-tab">近1年</div>
+          <div class="chart-tab active">近3年</div>
+          <div class="chart-tab">全部</div>
+        </div>
+        <div class="chart-box">
+          <svg viewBox="0 0 400 180" style="height:180px">
+            <!-- Background bands: bull=light red, bear=light green -->
+            <rect x="0" y="0" width="80" height="160" fill="#FFF1F0" opacity="0.5"/>
+            <rect x="80" y="0" width="60" height="160" fill="#F6FFED" opacity="0.5"/>
+            <rect x="140" y="0" width="100" height="160" fill="#FFF1F0" opacity="0.5"/>
+            <rect x="240" y="0" width="40" height="160" fill="#F6FFED" opacity="0.5"/>
+            <rect x="280" y="0" width="120" height="160" fill="#FFF1F0" opacity="0.5"/>
+            <!-- NAV line -->
+            <polyline fill="none" stroke="#1677FF" stroke-width="2"
+              points="0,140 20,135 40,120 60,110 80,115 100,125 120,130 140,115 160,100 180,90 200,80 220,75 240,80 260,88 280,78 300,65 320,55 340,48 360,42 380,35 400,30"/>
+            <!-- Buy markers (red triangles) -->
+            <polygon points="0,148 4,140 -4,140" fill="#CF1322"/>
+            <polygon points="140,123 144,115 136,115" fill="#CF1322"/>
+            <polygon points="280,86 284,78 276,78" fill="#CF1322"/>
+            <!-- Sell markers (green triangles, inverted) -->
+            <polygon points="80,107 84,115 76,115" fill="#3F8600"/>
+            <polygon points="240,72 244,80 236,80" fill="#3F8600"/>
+            <!-- Dates -->
+            <text x="10" y="175" font-size="9" fill="#999">2023</text>
+            <text x="140" y="175" font-size="9" fill="#999">2024</text>
+            <text x="280" y="175" font-size="9" fill="#999">2025</text>
+            <text x="380" y="175" font-size="9" fill="#999">26</text>
+          </svg>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:6px;font-size:11px;color:var(--text3)">
+          <span style="color:var(--red)">&#9650; 买入点</span>
+          <span style="color:var(--green)">&#9660; 卖出点</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#FFF1F0;border:1px solid #FFA39E;vertical-align:middle;margin-right:2px"></span>看多期</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#F6FFED;border:1px solid #B7EB8F;vertical-align:middle;margin-right:2px"></span>看空期</span>
+        </div>
+
+        <!-- CHART 8: Signal Timeline -->
+        <div class="card-title" style="margin-top:16px"><span>信号历史</span></div>
+        <div class="sig-timeline">
+          <div class="sig-seg bull-seg" style="width:20%"></div>
+          <div class="sig-seg bear-seg" style="width:15%"></div>
+          <div class="sig-seg bull-seg" style="width:25%"></div>
+          <div class="sig-seg bear-seg" style="width:10%"></div>
+          <div class="sig-seg bull-seg" style="width:30%"></div>
+        </div>
+        <div class="sig-timeline-labels">
+          <span>2023</span><span>2024</span><span>2025</span><span>2026</span>
+        </div>
+
+        <!-- CHART 9: Category Cumulative Return -->
+        <div class="card-title" style="margin-top:16px"><span>品类累计收益 (择时 vs 持有)</span></div>
+        <div class="chart-box">
+          <svg viewBox="0 0 400 140" style="height:140px">
+            <line x1="0" y1="100" x2="400" y2="100" stroke="#F0F0F0" stroke-width="0.5"/>
+            <!-- Buy & hold -->
+            <polyline fill="none" stroke="#D9D9D9" stroke-width="1.5" stroke-dasharray="4,3"
+              points="0,100 50,95 100,82 150,75 200,70 250,60 300,48 350,42 400,35"/>
+            <!-- With timing -->
+            <polyline fill="none" stroke="#1677FF" stroke-width="2"
+              points="0,100 50,90 100,72 150,58 200,50 250,38 300,28 350,20 400,12"/>
+            <text x="4" y="12" font-size="9" fill="#1677FF">择时 +88%</text>
+            <text x="4" y="28" font-size="9" fill="#999">持有 +65%</text>
+            <text x="10" y="135" font-size="9" fill="#999">2020</text>
+            <text x="200" y="135" font-size="9" fill="#999">2023</text>
+            <text x="380" y="135" font-size="9" fill="#999">26</text>
+          </svg>
+        </div>
+
+        <!-- Metrics -->
+        <div class="cat-metrics">
+          <div class="cat-metric"><div class="label">胜率</div><div class="value num blue">84.4%</div></div>
+          <div class="cat-metric"><div class="label">信号强度</div><div class="value num">0.82</div></div>
+          <div class="cat-metric"><div class="label">当前权重</div><div class="value num">28.3%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nasdaq -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-nq">NQ</div>
+          <div>
+            <div class="cat-name">纳斯达克</div>
+            <div class="cat-sig-text red">看多 · 信号 0.91 · 权重 24.1%</div>
+          </div>
+        </div>
+        <span class="badge bull">看多</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain bull">
+          <strong>为什么看多？</strong><br>
+          综合评分 0.91 (极强看多)。纳指模型胜率在所有品类中最高，达 90.6%。当前宏观环境有利于科技股。<br><br>
+          <strong>代表基金：</strong>大成纳斯达克100 (000834)
+        </div>
+        <div class="cat-metrics">
+          <div class="cat-metric"><div class="label">胜率</div><div class="value num blue">90.6%</div></div>
+          <div class="cat-metric"><div class="label">信号强度</div><div class="value num">0.91</div></div>
+          <div class="cat-metric"><div class="label">当前权重</div><div class="value num">24.1%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Europe -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-eu">EU</div>
+          <div>
+            <div class="cat-name">德国DAX</div>
+            <div class="cat-sig-text green">看空 · 信号 0.35 · 权重 0%</div>
+          </div>
+        </div>
+        <span class="badge bear">看空</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain bear">
+          <strong>为什么看空？</strong><br>
+          综合评分 0.35，低于 0.4 看空阈值。当前宏观环境不利于欧洲市场，权重归零。
+        </div>
+        <div class="cat-metrics">
+          <div class="cat-metric"><div class="label">胜率</div><div class="value num blue">75.0%</div></div>
+          <div class="cat-metric"><div class="label">信号强度</div><div class="value num">0.35</div></div>
+          <div class="cat-metric"><div class="label">当前权重</div><div class="value num">0%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Japan -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-jp">JP</div>
+          <div>
+            <div class="cat-name">日经225</div>
+            <div class="cat-sig-text red">看多 · 信号 0.71 · 权重 18.7%</div>
+          </div>
+        </div>
+        <span class="badge bull">看多</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain bull">
+          <strong>为什么看多？</strong><br>
+          综合评分 0.71，日本经济数据整体向好。场内 ETF (513520) 交易更灵活，佣金仅万分之五。
+        </div>
+        <div class="cat-metrics">
+          <div class="cat-metric"><div class="label">胜率</div><div class="value num blue">78.1%</div></div>
+          <div class="cat-metric"><div class="label">信号强度</div><div class="value num">0.71</div></div>
+          <div class="cat-metric"><div class="label">当前权重</div><div class="value num">18.7%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gold -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-au">Au</div>
+          <div>
+            <div class="cat-name">黄金</div>
+            <div class="cat-sig-text red">看多 · CUSUM 上涨趋势 · 权重 16.2%</div>
+          </div>
+        </div>
+        <span class="badge bull">看多</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain bull">
+          <strong>为什么看多？</strong><br>
+          CUSUM 变点检测识别到黄金处于<strong>上涨趋势</strong>中。该方法用统计累积量检测趋势变化，需要积累足够证据才会切换判断，避免频繁操作。<br><br>
+          <strong>代表基金：</strong>博时黄金ETF联接 (320013)
+        </div>
+        <div class="cat-metrics">
+          <div class="cat-metric"><div class="label">当前状态</div><div class="value red">上涨趋势</div></div>
+          <div class="cat-metric"><div class="label">信号强度</div><div class="value num">1.00</div></div>
+          <div class="cat-metric"><div class="label">当前权重</div><div class="value num">16.2%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Oil -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-oil">OIL</div>
+          <div>
+            <div class="cat-name">原油</div>
+            <div class="cat-sig-text green">看空 · WTI 低于均线 · 权重 0%</div>
+          </div>
+        </div>
+        <span class="badge bear">看空</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain bear">
+          <strong>为什么看空？</strong><br>
+          WTI 原油价格低于 250 日移动均线，属于下降趋势。系统只在油价站上均线时持有原油，否则完全退出。当油价重新站上均线会自动看多。
+        </div>
+        <div class="cat-metrics">
+          <div class="cat-metric"><div class="label">当前状态</div><div class="value green">下降趋势</div></div>
+          <div class="cat-metric"><div class="label">信号强度</div><div class="value num">0.00</div></div>
+          <div class="cat-metric"><div class="label">当前权重</div><div class="value num">0%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bond -->
+    <div class="cat-card">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-bd">BD</div>
+          <div>
+            <div class="cat-name">债券</div>
+            <div class="cat-sig-text t2">固定配置 · 始终持有 · 权重 12.7%</div>
+          </div>
+        </div>
+        <span class="badge hold">持有</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain hold">
+          <strong>为什么始终持有？</strong><br>
+          债券是组合的安全垫，在任何市场环境下都保持固定配置。当股票资产看空时，债券的相对权重自动提升，起到避险作用。<br><br>
+          <strong>代表基金：</strong>富国全球债券 (100050)
+        </div>
+      </div>
+    </div>
+
+    <!-- HK (excluded) -->
+    <div class="cat-card" style="opacity:0.5">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-left">
+          <div class="cat-icon bg-hk">HK</div>
+          <div>
+            <div class="cat-name">恒生指数</div>
+            <div class="cat-sig-text gray">已永久排除</div>
+          </div>
+        </div>
+        <span class="badge hold">--</span>
+      </div>
+      <div class="cat-body">
+        <div class="cat-explain excluded">
+          <strong>为什么排除？</strong><br>
+          经回测验证，港股信号与实际走势反向（alpha = -11.9%）。模型对港股的预测能力为负，这是数据驱动的结论，因此永久排除。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: 关于 ==================== -->
+<div id="page-about" class="page">
+  <div class="header">
+    <h1>关于</h1>
+    <p>策略说明与使用帮助</p>
+  </div>
+
+  <div class="card">
+    <div class="about-section">
+      <div class="about-title">这个工具是什么？</div>
+      <div class="about-text">
+        这是一个基于宏观经济数据的海外基金配置工具。
+        它每天分析全球经济指标（利率、通胀、PMI 等），
+        判断 8 个海外资产的多空方向，告诉你应该买什么、买多少。<br><br>
+        你只需要按照指令，去天天基金或券商APP下单。
+        系统每 10 个交易日检查一次是否需要调仓。
+      </div>
+      <div class="steps" style="margin-top:16px">
+        <div class="step">
+          <div class="step-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="12" fill="#1677FF" stroke="none" font-weight="700">8</text></svg>
+          </div>
+          <div class="step-desc" style="font-weight:600">类资产</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="#1677FF" stroke="none" font-weight="700">62</text></svg>
+          </div>
+          <div class="step-desc" style="font-weight:600">个指标</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1677FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="#1677FF" stroke="none" font-weight="700">10</text></svg>
+          </div>
+          <div class="step-desc" style="font-weight:600">天检查</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="about-section">
+      <div class="about-title">常见问题</div>
+      <div class="faq"><div class="faq-q">Q: 我需要懂投资吗？</div><div class="faq-a">不需要。系统直接告诉你操作指令——买什么基金、买多少钱、在哪里买。你照做就行。</div></div>
+      <div class="faq"><div class="faq-q">Q: 最少投多少钱？</div><div class="faq-a">建议至少 1 万元。资金越多，分配到每只基金的金额越合理。</div></div>
+      <div class="faq"><div class="faq-q">Q: 多久操作一次？</div><div class="faq-a">系统每 10 个交易日检查一次。如果持仓偏差不大，可能连续几次都不需要操作。平均每月 1-2 次。</div></div>
+      <div class="faq"><div class="faq-q">Q: 会亏钱吗？</div><div class="faq-a">会。投 10 万最多可能暂时亏约 1 万。但策略的长期年化收益显著高于银行理财。</div></div>
+      <div class="faq"><div class="faq-q">Q: 场内和场外有什么区别？</div><div class="faq-a">场内 = 在券商APP买的 ETF，实时成交，按 100 份整数买卖。场外 = 在天天基金买的普通基金，T+1 确认净值。系统会告诉你每只基金去哪里买。</div></div>
+      <div class="faq"><div class="faq-q">Q: 数据多久更新？</div><div class="faq-a">每天 18:00 自动更新。基金净值一般 T+1 或 T+2 公布，系统使用最新可用数据。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="about-section">
+      <div class="risk-box">
+        <strong>风险提示</strong><br><br>
+        本工具仅供学习交流，不构成任何投资建议。基金有风险，投资需谨慎。
+        过往业绩不代表未来表现。QDII 基金涉及汇率风险、海外市场风险等。
+        请根据自身风险承受能力谨慎决策。
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    策略版本 v7.0 · 数据覆盖 2020-01 至今<br>仅限受邀用户使用
+  </div>
+</div>
+
+<!-- ==================== Tab Bar ==================== -->
+<div class="tabbar">
+  <div class="tab active" onclick="switchTab(0)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab" onclick="switchTab(1)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    <div class="tab-label">我的组合</div>
+  </div>
+  <div class="tab" onclick="switchTab(2)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <div class="tab-label">品类详情</div>
+  </div>
+  <div class="tab" onclick="switchTab(3)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <div class="tab-label">关于</div>
+  </div>
+</div>
+
+<!-- ==================== Init Modal ==================== -->
+<div id="init-modal" class="modal hide">
+  <div class="modal-box">
+    <div class="modal-title">设置投资金额</div>
+    <input class="modal-input" type="text" inputmode="decimal" placeholder="100,000" value="">
+    <div class="modal-hint">建议至少 10,000 元起，资金越多分配越精准</div>
+
+    <div style="margin-top:16px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">交易渠道偏好</div>
+      <div class="ch-toggle" id="ch-toggle">
+        <button class="ch-opt active" data-ch="auto" onclick="setChannelPref('auto')">
+          默认推荐
+          <div class="ch-opt-desc">预设优先级</div>
+        </button>
+        <button class="ch-opt" data-ch="exchange" onclick="setChannelPref('exchange')">
+          场内优先
+          <div class="ch-opt-desc">券商实时成交</div>
+        </button>
+        <button class="ch-opt" data-ch="otc" onclick="setChannelPref('otc')">
+          场外优先
+          <div class="ch-opt-desc">天天基金T+1</div>
+        </button>
+      </div>
+      <div style="font-size:11px;color:var(--text3);line-height:1.5" id="ch-hint">
+        默认推荐模式：按预设优先级选择每个品类的最优基金，不区分场内场外。
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">场内券商</div>
+      <div class="ch-toggle" id="broker-toggle">
+        <button class="ch-opt active" data-broker="guojin" onclick="setBrokerPref('guojin')">
+          国金证券
+        </button>
+        <button class="ch-opt" data-broker="bohai" onclick="setBrokerPref('bohai')">
+          渤海证券
+        </button>
+      </div>
+      <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--text2);white-space:nowrap">佣金费率</span>
+        <span style="font-size:13px;color:var(--text1)">万</span>
+        <input id="comm-rate-input" type="text" inputmode="decimal"
+               style="width:60px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:14px;text-align:center"
+               value="2.5">
+        <span style="font-size:11px;color:var(--text3)">+ 最低 5 元/笔</span>
+      </div>
+      <div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:4px" id="broker-hint">
+        请填写你开户时约定的佣金费率。不确定的话用默认值即可，后续可修改。
+      </div>
+    </div>
+
+    <button class="btn primary" onclick="generatePlan()">生成投资方案</button>
+    <button class="btn outline" onclick="hideModal()">取消</button>
+  </div>
+</div>
+
+<script>
+// ── Decryption ──
+async function decryptData(encB64, token) {
+  const raw = Uint8Array.from(atob(encB64), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16);
+  const iv = raw.slice(16, 28);
+  const data = raw.slice(28);
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(token), 'PBKDF2', false, ['deriveKey']
+  );
+  const key = await crypto.subtle.deriveKey(
+    {name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256'},
+    keyMaterial, {name: 'AES-GCM', length: 256}, false, ['decrypt']
+  );
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, data);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+// ── Fund Candidates (static, 含 price/fee 用于场内取整和费用计算) ──
+const FUND_CANDIDATES = {
+  us_sp500:  [
+    { code:'161125', name:'易方达标普500',      ch:'exchange', price:2.10, fee:0.0012 },
+    { code:'513650', name:'标普500ETF南方',    ch:'exchange', price:1.60, fee:0.00005 },
+    { code:'513500', name:'博时标普500ETF',    ch:'exchange', price:1.65, fee:0.00005 },
+    { code:'017641', name:'摩根标普500指数A',   ch:'otc',      fee:0.0005 },
+    { code:'019305', name:'摩根标普500指数C',   ch:'otc',      fee:0.0005 },
+    { code:'050025', name:'博时标普500联接A',   ch:'otc',      fee:0.0012 },
+  ],
+  us_nasdaq: [
+    { code:'161130', name:'易方达纳斯达克100联接', ch:'exchange', price:1.80, fee:0.0012 },
+    { code:'159513', name:'纳斯达克100ETF大成',  ch:'exchange', price:2.20, fee:0.00005 },
+    { code:'513300', name:'华夏纳斯达克100ETF', ch:'exchange', price:2.30, fee:0.00005 },
+    { code:'270042', name:'广发纳斯达克100联接', ch:'otc',      fee:0.0012 },
+    { code:'019172', name:'摩根纳斯达克100指数C', ch:'otc',     fee:0.0005 },
+    { code:'000834', name:'大成纳斯达克100',    ch:'otc',      fee:0.0012 },
+  ],
+  eu_equity: [
+    { code:'513030', name:'华安德国DAX ETF',   ch:'exchange', price:1.28,  fee:0.00005 },
+    { code:'000614', name:'华安德国DAX联接A',   ch:'otc',      fee:0.0012 },
+    { code:'006282', name:'摩根欧洲动力策略A',   ch:'otc',      fee:0.0015 },
+  ],
+  jp_equity: [
+    { code:'513800', name:'日本东证指数ETF',    ch:'exchange', price:1.05,  fee:0.00005 },
+    { code:'513520', name:'华夏日经225ETF',    ch:'exchange', price:1.125, fee:0.00005 },
+    { code:'513880', name:'华安日经225ETF',    ch:'exchange', price:1.10,  fee:0.00005 },
+    { code:'007280', name:'摩根日本精选A',      ch:'otc',      fee:0.0015 },
+  ],
+  gold: [
+    { code:'164701', name:'汇添富黄金贵金属LOF', ch:'exchange', price:1.85,  fee:0.00005 },
+    { code:'160719', name:'嘉实黄金LOF',       ch:'exchange', price:1.70,  fee:0.00005 },
+    { code:'518880', name:'华安黄金ETF',       ch:'exchange', price:6.50,  fee:0.00005 },
+    { code:'000218', name:'国泰黄金ETF联接A',   ch:'otc',      fee:0.0008 },
+    { code:'320013', name:'诺安全球黄金',       ch:'otc',      fee:0.0008 },
+  ],
+  oil: [
+    { code:'501018', name:'南方原油LOF',       ch:'exchange', price:1.05,  fee:0.00005 },
+    { code:'160723', name:'嘉实原油LOF',       ch:'exchange', price:1.15,  fee:0.00005 },
+    { code:'162411', name:'华宝油气LOF',       ch:'exchange', price:0.72,  fee:0.00005 },
+    { code:'018853', name:'博时标普石油天然气A', ch:'otc',      fee:0.0012 },
+  ],
+  bond: [
+    { code:'019630', name:'银华美元债精选D',    ch:'otc', fee:0.0000 },
+    { code:'001061', name:'华夏收益债券A',      ch:'otc', fee:0.0008 },
+    { code:'100050', name:'富国全球债券A',      ch:'otc', fee:0.0008 },
+    { code:'007361', name:'易方达美元债C',      ch:'otc', fee:0.0000 },
+  ],
+};
+
+// ── Dynamic data (populated after decrypt) ──
+let CAT_SIGNALS = {};
+let TARGET_WEIGHTS = {};
+let FUND_POOL = {};
+let FUND_STATUS = {};
+let DATA = null;
+
+const EXCHANGE_MIN_COMMISSION = 5.0;
+let channelPref = 'auto';
+let brokerPref = 'guojin'; // 'guojin' or 'bohai'
+const BROKER_NAMES = { guojin: '国金证券', bohai: '渤海证券' };
+const BROKER_APPS = { guojin: '国金佣金宝', bohai: '渤海证券' };
+const BROKER_DEFAULT_COMM = { guojin: 0.00025, bohai: 0.0003 };
+let brokerCommRate = BROKER_DEFAULT_COMM[brokerPref];
+const BROKER_MIN_COMM = 5.0;
+let state = 'new';
+let lastTrades = [];
+
+const CAT_NAMES = {
+  us_sp500:'标普500', us_nasdaq:'纳指100', eu_equity:'欧股',
+  jp_equity:'日股', hk_equity:'港股', gold:'黄金', oil:'原油', bond:'债券'
+};
+const CAT_COLORS = {
+  us_sp500:'#3B82F6', us_nasdaq:'#6366F1', eu_equity:'#8B5CF6',
+  jp_equity:'#EC4899', hk_equity:'#F97316', gold:'#EAB308', oil:'#78716C', bond:'#22C55E'
+};
+const CAT_ABBR = {
+  us_sp500:'US', us_nasdaq:'NQ', eu_equity:'EU',
+  jp_equity:'JP', hk_equity:'HK', gold:'AU', oil:'OIL', bond:'BD'
+};
+const CAT_BG = {
+  us_sp500:'bg-us', us_nasdaq:'bg-nq', eu_equity:'bg-eu',
+  jp_equity:'bg-jp', hk_equity:'bg-hk', gold:'bg-au', oil:'bg-oil', bond:'bg-bd'
+};
+
+const STATUS_LABELS = {
+  'open': '可买',
+  'limited': '限购',
+  'suspended': '暂停申购',
+};
+
+const pages = ['page-home','page-portfolio','page-detail','page-about'];
+const tabs = document.querySelectorAll('.tab');
+
+// ── Data Loading Flow ──
+async function initApp() {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('t');
+
+  if (!token) {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('auth-overlay').style.display = 'flex';
+    return;
+  }
+
+  try {
+    const encResp = await fetch('data.enc');
+    if (!encResp.ok) throw new Error('Failed to fetch data');
+    const encText = await encResp.text();
+    DATA = await decryptData(encText, token);
+    applyData(DATA);
+    document.getElementById('loading-overlay').style.display = 'none';
+  } catch (e) {
+    console.error('Decrypt failed:', e);
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('auth-overlay').style.display = 'flex';
+  }
+}
+
+async function doAuth() {
+  const token = document.getElementById('auth-input').value.trim();
+  if (!token) return;
+
+  document.getElementById('auth-overlay').style.display = 'none';
+  document.getElementById('loading-overlay').style.display = 'flex';
+
+  try {
+    const encResp = await fetch('data.enc');
+    const encText = await encResp.text();
+    DATA = await decryptData(encText, token);
+    // Save token to URL for future visits
+    const url = new URL(location);
+    url.searchParams.set('t', token);
+    history.replaceState(null, '', url);
+    applyData(DATA);
+    document.getElementById('loading-overlay').style.display = 'none';
+  } catch (e) {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('auth-overlay').style.display = 'flex';
+    document.getElementById('auth-error').style.display = 'block';
+  }
+}
+
+function applyData(data) {
+  CAT_SIGNALS = data.signals || {};
+  TARGET_WEIGHTS = data.target_weights || {};
+  FUND_POOL = data.fund_pool || {};
+  FUND_STATUS = data.fund_status || {};
+
+  // Update signal date display
+  const footer = document.querySelector('.footer');
+  if (footer) {
+    footer.textContent = '数据更新于 ' + (data.updated_at || '').replace('T', ' ') + ' | ' + (data.config_version || '');
+  }
+
+  // Render signal grids
+  renderGrid('sig-grid-ref');
+  renderGrid('sig-grid-main');
+  renderGrid('sig-grid-firstbuy');
+  renderGrid('sig-grid-pending');
+
+  // Set initial state based on portfolio
+  state = data.portfolio ? 'invested' : 'new';
+  applyState();
+}
+
+// ── Signal Grid ──
+const sigGridData = [
+  { abbr:'US', cls:'bg-us', name:'标普500', cat:'us_sp500' },
+  { abbr:'NQ', cls:'bg-nq', name:'纳斯达克', cat:'us_nasdaq' },
+  { abbr:'EU', cls:'bg-eu', name:'德国DAX', cat:'eu_equity' },
+  { abbr:'JP', cls:'bg-jp', name:'日经225', cat:'jp_equity' },
+  { abbr:'Au', cls:'bg-au', name:'黄金', cat:'gold' },
+  { abbr:'OIL', cls:'bg-oil', name:'原油', cat:'oil' },
+  { abbr:'BD', cls:'bg-bd', name:'债券', cat:'bond' },
+];
+
+function renderGrid(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = sigGridData.map(s => {
+    const w = TARGET_WEIGHTS[s.cat] || 0;
+    const sig = CAT_SIGNALS[s.cat];
+    if (!sig) return '';
+    const badge = sig.position >= 0.6 ? 'bull' : sig.position <= 0.4 ? 'bear' : 'hold';
+    return '<div class="sig-card" onclick="switchTab(2)">' +
+      '<div class="cat-icon sm ' + s.cls + '">' + s.abbr + '</div>' +
+      '<div class="sig-info">' +
+        '<div class="sig-name">' + s.name + '</div>' +
+        '<div class="sig-weight">权重 ' + (w*100).toFixed(1) + '%</div>' +
+      '</div>' +
+      '<span class="badge ' + badge + '">' + sig.label + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+// ── Trade Generation (mirrors advisor.py logic) ──
+function getPoolCandidates(cat, catAmount) {
+  const pool = FUND_POOL[cat];
+  if (!pool) return FUND_CANDIDATES[cat] || [];
+
+  function toCandidate(c) {
+    const isExch = c.code.startsWith('51') || c.code.startsWith('159') || c.code.startsWith('16');
+    return {
+      code: c.code, name: c.name,
+      ch: isExch ? 'exchange' : 'otc',
+      price: (FUND_CANDIDATES[cat]||[]).find(f => f.code === c.code)?.price || 0,
+      fee: (FUND_CANDIDATES[cat]||[]).find(f => f.code === c.code)?.fee || (isExch ? 0.00005 : 0.0012),
+      score: c.score || 0,
+      corr: c.corr,
+      poolRank: c.rank || 99,
+    };
+  }
+
+  let candidates;
+  if (channelPref === 'exchange') {
+    candidates = [...(pool.exchange||[]), ...(pool.otc||[])];
+  } else if (channelPref === 'otc') {
+    candidates = [...(pool.otc||[]), ...(pool.exchange||[])];
+  } else {
+    // auto: 按 FUND_CANDIDATES 全局优先级（手动排序，跨渠道）
+    const globalOrder = (FUND_CANDIDATES[cat] || []).map(c => c.code);
+    candidates = [...(pool.exchange||[]), ...(pool.otc||[])]
+      .sort((a,b) => {
+        const ia = globalOrder.indexOf(a.code);
+        const ib = globalOrder.indexOf(b.code);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      });
+  }
+
+  return candidates.map(toCandidate);
+}
+
+function getPoolRankings(cat) {
+  const pool = FUND_POOL[cat];
+  if (!pool) return [];
+  return [...(pool.exchange||[]), ...(pool.otc||[])]
+    .sort((a,b) => (b.score||0) - (a.score||0));
+}
+
+function generateTradeList(totalCapital) {
+  const trades = [];
+  const unavailable = [];
+  const activeCats = Object.entries(TARGET_WEIGHTS)
+    .filter(([,w]) => w > 0)
+    .sort((a,b) => b[1] - a[1]);
+
+  for (const [cat, weight] of activeCats) {
+    const amount = totalCapital * weight;
+    if (amount < 100) continue;
+
+    const candidates = getPoolCandidates(cat, amount);
+    if (!candidates.length) continue;
+
+    // 场内 ETF/LOF 二级市场交易不受申购限制，始终可买
+    const fund = candidates.find(c => {
+      if (c.ch === 'exchange') return true;
+      const status = FUND_STATUS[c.code] || 'open';
+      return status === 'open';
+    });
+
+    if (!fund) {
+      unavailable.push({
+        cat, weight, amount: Math.round(amount),
+        candidates: candidates.slice(0, 5).map(c => ({
+          code: c.code, name: c.name,
+          status: FUND_STATUS[c.code] || 'open',
+          statusLabel: STATUS_LABELS[FUND_STATUS[c.code] || 'open'] || '未知',
+        })),
+      });
+      continue;
+    }
+
+    const fundStatus = FUND_STATUS[fund.code] || 'open';
+    const skippedFunds = candidates
+      .filter(c => c !== fund && (FUND_STATUS[c.code] || 'open') !== 'open')
+      .slice(0, 3)
+      .map(c => ({ code: c.code, name: c.name, reason: STATUS_LABELS[FUND_STATUS[c.code]] || '' }));
+
+    const trade = {
+      code: fund.code,
+      name: fund.name,
+      channel: fund.ch,
+      cat: cat,
+      weight: weight,
+      signal: CAT_SIGNALS[cat],
+      status: fundStatus,
+      skippedFunds: skippedFunds,
+      score: fund.score || 0,
+      corr: fund.corr,
+      poolRank: fund.poolRank || 1,
+      poolSize: candidates.length,
+    };
+
+    if (fund.ch === 'exchange' && fund.price > 0) {
+      const rawShares = amount / fund.price;
+      const shares = Math.floor(rawShares / 100) * 100;
+      if (shares < 100) {
+        const otcFund = candidates.find(c =>
+          c.ch === 'otc' && (FUND_STATUS[c.code] || 'open') !== 'suspended'
+        );
+        if (otcFund) {
+          trade.code = otcFund.code;
+          trade.name = otcFund.name;
+          trade.channel = 'otc';
+          trade.amount = Math.round(amount);
+          trade.fee = Math.round(amount * otcFund.fee);
+          trade.score = otcFund.score || 0;
+          trade.corr = otcFund.corr;
+          trade.note = fund.name + ' 金额不足100份，改用场外';
+        } else {
+          trade.shares = 100;
+          trade.amount = Math.round(100 * fund.price);
+          trade.fee = Math.max(Math.round(trade.amount * brokerCommRate), BROKER_MIN_COMM);
+          trade.refPrice = fund.price;
+          trade.note = '最低买入100份';
+        }
+      } else {
+        trade.shares = shares;
+        trade.amount = Math.round(shares * fund.price);
+        trade.fee = Math.max(Math.round(trade.amount * brokerCommRate), BROKER_MIN_COMM);
+        trade.refPrice = fund.price;
+      }
+    } else {
+      trade.amount = Math.round(amount);
+      trade.fee = Math.round(amount * fund.fee);
+    }
+
+    trades.push(trade);
+  }
+
+  // 零头归集到债券：取整/限购剩余的钱追加到 bond
+  const totalAllocated = trades.reduce((s,t) => s + t.amount, 0);
+  const leftover = totalCapital - totalAllocated;
+  if (leftover >= 10) {
+    const bondTrade = trades.find(t => t.cat === 'bond');
+    if (bondTrade) {
+      bondTrade.amount += Math.round(leftover);
+      bondTrade.fee = Math.round(bondTrade.amount * (FUND_CANDIDATES.bond?.[0]?.fee || 0));
+      bondTrade._hasLeftover = Math.round(leftover);
+    } else {
+      const bondCandidates = getPoolCandidates('bond', leftover);
+      const bondFund = bondCandidates.find(c => {
+        if (c.ch === 'exchange') return true;
+        return (FUND_STATUS[c.code] || 'open') === 'open';
+      });
+      if (bondFund) {
+        trades.push({
+          code: bondFund.code, name: bondFund.name,
+          channel: bondFund.ch, cat: 'bond',
+          weight: 0, signal: CAT_SIGNALS.bond || {signal:0.5,position:0.5,label:'持有'},
+          amount: Math.round(leftover),
+          fee: Math.round(leftover * (bondFund.fee || 0)),
+          score: bondFund.score || 0, corr: bondFund.corr,
+          poolRank: bondFund.poolRank || 1, poolSize: bondCandidates.length,
+          _hasLeftover: Math.round(leftover),
+        });
+      }
+    }
+  }
+
+  trades._unavailable = unavailable;
+  return trades;
+}
+
+function renderFirstBuy(totalCapital, trades) {
+  const container = document.getElementById('port-firstbuy');
+  const formatted = totalCapital.toLocaleString();
+  const unavailable = trades._unavailable || [];
+
+  const allocSegs = trades.map(t => {
+    return '<div style="width:' + (t.weight*100).toFixed(1) + '%;background:' + (CAT_COLORS[t.cat]||'#999') + '"></div>';
+  }).join('');
+
+  const exchangeTrades = trades.filter(t => t.channel === 'exchange');
+  const otcTrades = trades.filter(t => t.channel === 'otc');
+
+  const chPrefLabels = { auto: '默认推荐', exchange: '场内 ETF 优先', otc: '场外基金优先' };
+  const chPrefLabel = chPrefLabels[channelPref] || '默认推荐';
+
+  const tradeRows = trades.map((t, i) => {
+    const isExchange = t.channel === 'exchange';
+    const brokerName = BROKER_NAMES[brokerPref] || '国金证券';
+    const chLabel = isExchange
+      ? '场内 · ' + brokerName + ' · 100份整数'
+      : '场外 · 天天基金';
+
+    let scoreHtml = '';
+    if (t.score > 0 || t.corr > 0) {
+      const scoreBadge = t.score > 0 ? '<span class="score-val">' + t.score.toFixed(2) + '</span>' : '';
+      const corrBadge = t.corr > 0 ? '<span class="corr-val">跟踪 ' + t.corr.toFixed(2) + '</span>' : '';
+      const rankBadge = t.poolSize > 1 ? '该品类 #' + t.poolRank + '/' + t.poolSize : '';
+      scoreHtml = '<div class="fund-score">评分 ' + scoreBadge + ' ' + corrBadge + ' ' + rankBadge + '</div>';
+    }
+
+    const poolItems = getPoolRankings(t.cat);
+    let poolHtml = '';
+    if (poolItems.length > 1) {
+      const poolRows = poolItems.slice(0, 8).map(p => {
+        const isCurrent = p.code === t.code;
+        const chClass = (p.code.startsWith('51') || p.code.startsWith('159') || p.code.startsWith('16')) ? 'exchange' : 'otc';
+        const chText = chClass === 'exchange' ? '场内' : '场外';
+        const corrStr = p.corr ? p.corr.toFixed(2) : '-';
+        const statusTag = (FUND_STATUS[p.code] || 'open') === 'suspended'
+          ? '<span class="fund-status suspended">暂停</span>' : '';
+        return '<div class="pool-item' + (isCurrent ? ' current' : '') + '">' +
+          '<span class="pi-rank">#' + (p.rank||'-') + '</span>' +
+          '<span class="pi-name">' + p.name + ' <span class="pi-ch ' + chClass + '">' + chText + '</span>' + statusTag + '</span>' +
+          '<span style="font-size:11px;color:var(--text3)">' + (p.score > 0 ? p.score.toFixed(2) : '-') + ' / ' + corrStr + '</span>' +
+        '</div>';
+      }).join('');
+      poolHtml =
+        '<div class="pool-toggle" onclick="this.nextElementSibling.classList.toggle(\'open\')">' +
+          '查看候选池 (' + poolItems.length + ' 只基金) &gt;' +
+        '</div>' +
+        '<div class="pool-list">' +
+          '<div style="display:flex;justify-content:space-between;color:var(--text3);font-size:10px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--border)">' +
+            '<span>排名 / 基金名称</span><span>评分 / 跟踪</span>' +
+          '</div>' +
+          poolRows +
+        '</div>';
+    }
+
+    let skippedHtml = '';
+    if (t.skippedFunds && t.skippedFunds.length > 0) {
+      const names = t.skippedFunds.map(f =>
+        f.name + ' (' + f.code + ') <span class="fund-status suspended">暂停申购</span>'
+      ).join('、');
+      skippedHtml = '<div style="font-size:11px;color:var(--amber);margin-top:6px;line-height:1.4">' +
+        names + '，已自动切换到本基金' +
+      '</div>';
+    }
+
+    let limitedHtml = '';
+    if (t.status === 'limited') {
+      limitedHtml = '<div style="font-size:11px;color:var(--amber);margin-top:4px">' +
+        '该基金限购中，请确认申购金额在限额内' +
+      '</div>';
+    }
+
+    let detailHtml = '';
+    if (isExchange && t.shares) {
+      const rawComm = t.amount * brokerCommRate;
+      const commWan = (brokerCommRate * 10000).toFixed(1);
+      const commNote = rawComm < BROKER_MIN_COMM ? ('最低' + BROKER_MIN_COMM + '元') : ('万' + commWan);
+      const brokerApp = BROKER_APPS[brokerPref] || brokerName;
+      detailHtml =
+        '<div class="trade-meta">' +
+          '<span>' + t.shares.toLocaleString() + ' 份 × 参考价 ¥' + t.refPrice + '</span>' +
+          '<span>佣金 ¥' + t.fee + ' (' + commNote + ')</span>' +
+        '</div>' +
+        '<div class="trade-amt num red">约 ¥' + t.amount.toLocaleString() + '</div>' +
+        '<div style="background:var(--amber-bg);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:12px;color:var(--amber);line-height:1.6">' +
+          '<strong>场内买入操作指引（' + brokerApp + '）：</strong><br>' +
+          '1. 打开 <strong>' + brokerApp + '</strong> APP → 底部点「交易」→「买入」<br>' +
+          '2. 证券代码输入 <strong>' + t.code + '</strong>，数量填 <strong>' + t.shares.toLocaleString() + '</strong> 份<br>' +
+          '3. 委托方式选「限价委托」（默认就是），价格填当前显示的最新价<br>' +
+          '4. 核对无误后点「买入」提交<br>' +
+          '<span style="font-size:11px;opacity:0.85">' +
+            '💡 价格不知道填多少？直接点盘口的「卖一」价格即可自动填入<br>' +
+            '💡 「限价委托」= 你设一个价格，不高于此价才成交，最稳妥<br>' +
+            '💡 参考价 ¥' + t.refPrice + ' 仅供参考，请以APP显示的实时价格为准<br>' +
+            '💡 佣金 ¥' + t.fee + '（万' + commWan + '，最低' + BROKER_MIN_COMM + '元/笔）' +
+          '</span>' +
+        '</div>';
+    } else if (t.note) {
+      detailHtml =
+        '<div class="trade-meta">' +
+          '<span>权重 ' + (t.weight*100).toFixed(1) + '%</span>' +
+          '<span>费用约 ¥' + t.fee + '</span>' +
+        '</div>' +
+        '<div class="trade-amt num red">¥' + t.amount.toLocaleString() + '</div>' +
+        '<div style="font-size:11px;color:var(--amber);margin-top:4px">' + t.note + '</div>';
+    } else {
+      detailHtml =
+        '<div class="trade-meta">' +
+          '<span>权重 ' + (t.weight*100).toFixed(1) + '%</span>' +
+          '<span>费用约 ¥' + t.fee + '</span>' +
+        '</div>' +
+        '<div class="trade-amt num red">¥' + t.amount.toLocaleString() + '</div>';
+    }
+
+    return '<div class="trade">' +
+      '<div class="trade-head">' +
+        '<div>' +
+          '<div class="trade-fund">' + t.name + ' (' + t.code + ')</div>' +
+          '<div class="trade-ch">' + chLabel + '</div>' +
+          scoreHtml +
+        '</div>' +
+        '<span class="trade-action buy">买入</span>' +
+      '</div>' +
+      detailHtml +
+      skippedHtml +
+      limitedHtml +
+      poolHtml +
+    '</div>';
+  }).join('');
+
+  let unavailableHtml = '';
+  if (unavailable.length > 0) {
+    const rows = unavailable.map(u => {
+      const catName = CAT_NAMES[u.cat] || u.cat;
+      const fundList = u.candidates.map(c =>
+        c.name + ' (' + c.code + '): ' + c.statusLabel
+      ).join('<br>&nbsp;&nbsp;');
+      return '<div style="margin-bottom:10px">' +
+        '<strong>' + catName + '</strong> — 目标权重 ' + (u.weight*100).toFixed(1) + '%，金额 ¥' + u.amount.toLocaleString() + '<br>' +
+        '<span style="font-size:12px">&nbsp;&nbsp;' + fundList + '</span><br>' +
+        '<span style="font-size:12px;color:var(--red)">该品类暂无可买基金，¥' + u.amount.toLocaleString() + ' 留作现金</span>' +
+      '</div>';
+    }).join('');
+
+    unavailableHtml =
+    '<div class="card">' +
+      '<div class="card-title">' +
+        '<span style="color:var(--red)">无法买入的品类</span>' +
+      '</div>' +
+      '<div style="font-size:13px;color:var(--text2);line-height:1.6">' +
+        rows +
+        '<div style="font-size:12px;color:var(--text3);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">' +
+          '以上基金暂停申购或限购，系统无法找到可替代产品。' +
+          '待基金恢复申购后，下次调仓时会自动纳入。' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  const excludedRows = Object.entries(TARGET_WEIGHTS)
+    .filter(([,w]) => w === 0)
+    .map(([cat]) => {
+      const info = { eu_equity: { abbr:'EU', cls:'bg-eu', name:'德国DAX', reason:'信号看空 (0.35)，暂不配置' },
+                     oil: { abbr:'OIL', cls:'bg-oil', name:'原油', reason:'WTI 低于均线，暂不配置' } }[cat];
+      if (!info) return '';
+      return '<div style="margin-bottom:8px"><span class="cat-icon sm ' + info.cls + '" style="display:inline-flex;margin-right:6px;vertical-align:middle">' + info.abbr + '</span><strong>' + info.name + '</strong> — ' + info.reason + '</div>';
+    }).join('');
+
+  const brokerName = BROKER_NAMES[brokerPref] || '国金证券';
+  const brokerApp = BROKER_APPS[brokerPref] || brokerName;
+  let stepsHtml = '<strong>操作步骤：</strong><br>';
+  let stepN = 1;
+  if (exchangeTrades.length) {
+    stepsHtml += stepN + '. 交易日 9:30-15:00，打开 <strong>' + brokerApp + '</strong> APP：<br>';
+    for (const t of exchangeTrades) {
+      stepsHtml += '&nbsp;&nbsp;&nbsp;&nbsp;交易 → 买入 → 代码 ' + t.code + ' → 数量 <strong>' + (t.shares||0).toLocaleString() + '</strong> 份 → 限价委托(填最新价) → 确认<br>';
+    }
+    stepN++;
+  }
+  if (otcTrades.length) {
+    stepsHtml += stepN + '. 打开天天基金APP，搜索基金代码，依次申购：<br>';
+    for (const t of otcTrades) {
+      stepsHtml += '&nbsp;&nbsp;&nbsp;&nbsp;' + t.code + ' ' + t.name + ' — <strong>¥' + t.amount.toLocaleString() + '</strong><br>';
+    }
+    stepN++;
+  }
+  stepsHtml += stepN + '. 全部下单完成后，回到这里点击「确认执行」';
+
+  const totalFee = trades.reduce((s,t) => s + t.fee, 0);
+  const totalAmount = trades.reduce((s,t) => s + t.amount, 0);
+  const cash = totalCapital - totalAmount;
+  const cashPct = (cash / totalCapital * 100).toFixed(1);
+
+  const exchCount = exchangeTrades.length;
+  const exchMinFee = exchCount * BROKER_MIN_COMM;
+  let commWarning = '';
+  if (totalCapital <= 30000 && exchCount > 0) {
+    const feeRate = (exchMinFee / totalCapital * 100).toFixed(2);
+    commWarning =
+    '<div style="background:var(--amber-bg);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:12px;color:var(--amber);line-height:1.5">' +
+      '<strong>小额提示：</strong>' + exchCount + ' 笔场内交易各有 ' + BROKER_MIN_COMM + ' 元最低佣金，' +
+      '合计 ¥' + exchMinFee + '（占本金 ' + feeRate + '%）。' +
+      '每 10 个交易日调仓一次，年化佣金成本约 ' + (feeRate * 25).toFixed(1) + '%。' +
+      '建议本金 3 万元以上使用场内 ETF 效率更高。' +
+    '</div>';
+  }
+
+  let cashNote = '';
+  if (cash > 50) {
+    const hasExch = exchangeTrades.length > 0;
+    const reason = hasExch ? '场内 ETF 必须按 100 份整数买入，取整后' : '分配计算后';
+    cashNote = '<div style="font-size:11px;color:var(--text3);margin-top:6px;line-height:1.5">' +
+      reason + '剩余 <strong>¥' + cash.toLocaleString() + '</strong>（' + cashPct + '%）留作现金。' +
+      '这笔钱留在你的账户里不动，下次调仓时系统会自动把它算进去重新分配。' +
+    '</div>';
+  }
+
+  container.innerHTML =
+    '<div class="card">' +
+      '<div style="text-align:center;padding:8px 0">' +
+        '<div class="t2" style="font-size:13px">投资金额</div>' +
+        '<div class="num" style="font-size:32px;margin:4px 0">¥' + formatted + '</div>' +
+        '<div class="t3" style="font-size:12px">' +
+          '根据今日信号，系统建议买入 ' + trades.length + ' 只基金' +
+          (unavailable.length ? ' (' + unavailable.length + ' 个品类暂无可买基金)' : '') +
+        '</div>' +
+        '<div style="margin-top:6px">' +
+          '<span style="font-size:11px;padding:3px 8px;border-radius:4px;background:var(--blue-light);color:var(--blue)">' +
+            chPrefLabel +
+          '</span>' +
+          '<span class="more" style="font-size:11px;color:var(--blue);margin-left:8px;cursor:pointer" onclick="showModal()">修改偏好</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    unavailableHtml +
+    '<div class="card">' +
+      '<div class="card-title">资金分配</div>' +
+      '<div class="alloc-bar" style="height:18px;border-radius:9px">' + allocSegs + '</div>' +
+      '<div style="margin-top:10px;font-size:12px;color:var(--text2);text-align:center">' +
+        '实际投入 ¥' + totalAmount.toLocaleString() + ' · 费用 ¥' + totalFee + ' · 现金 ¥' + cash.toLocaleString() +
+      '</div>' +
+      cashNote +
+      commWarning +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-title">' +
+        '<span>建仓指令 (' + trades.length + ' 笔)</span>' +
+        '<span class="more" style="color:var(--blue);cursor:pointer" onclick="copyTrades()">复制全部</span>' +
+      '</div>' +
+      tradeRows +
+      '<div style="background:var(--blue-light);border-radius:8px;padding:12px;margin-top:16px;font-size:13px;color:#0958D9;line-height:1.7">' +
+        stepsHtml +
+      '</div>' +
+      '<button class="btn primary" onclick="confirmExecuted()">全部已下单，确认执行</button>' +
+      '<button class="btn outline" style="margin-top:8px;color:var(--text2);border-color:var(--border)" onclick="cancelBuy()">撤销建仓</button>' +
+      '<div style="text-align:center;font-size:11px;color:var(--text3);margin-top:8px">' +
+        '请先按上述指令在对应APP下单，全部完成后再点「确认执行」<br>' +
+        '如果还没下单或想重新规划，可点「撤销建仓」' +
+      '</div>' +
+    '</div>' +
+    (exchangeTrades.length > 0 ?
+    '<div class="card">' +
+      '<div class="card-title">场内 ETF 操作指南（' + brokerApp + '）</div>' +
+      '<div style="font-size:13px;color:var(--text2);line-height:1.8">' +
+        '<div style="font-weight:600;margin-bottom:8px">下单步骤</div>' +
+        '<div style="padding-left:4px">' +
+          '1. 打开 <strong>' + brokerApp + '</strong> APP<br>' +
+          '2. 底部点「交易」→ 点「买入」<br>' +
+          '3. 在「证券代码」栏输入 ETF 代码（如 ' + exchangeTrades[0].code + '）<br>' +
+          '4. 「委托数量」填份数（必须是 100 的整数倍）<br>' +
+          '5. 「委托价格」填当前最新价格（点盘口「卖一」可自动填入）<br>' +
+          '6. 确认无误，点「买入」按钮提交<br>' +
+          '7. 在「委托查询」中确认是否成交' +
+        '</div>' +
+        '<div style="font-weight:600;margin:12px 0 8px">什么是「限价委托」？</div>' +
+        '<div style="padding-left:4px">' +
+          '你设定一个最高买入价格，只有市场价 ≤ 你的价格才会成交。<br>' +
+          '这是默认的委托方式，也是最稳妥的。<strong>直接填当前价格就行。</strong>' +
+        '</div>' +
+        '<div style="font-weight:600;margin:12px 0 8px">佣金说明</div>' +
+        '<div style="padding-left:4px">' +
+          '当前费率：万' + (brokerCommRate*10000).toFixed(1) + '，每笔最低 ' + BROKER_MIN_COMM + ' 元<br>' +
+          '场内 ETF 不收印花税，只收佣金。' +
+        '</div>' +
+        '<div style="font-weight:600;margin:12px 0 8px">注意事项</div>' +
+        '<div style="padding-left:4px">' +
+          '• 交易时间：工作日 9:30-11:30, 13:00-15:00<br>' +
+          '• 非交易时间下的单会在下个交易日开盘时提交<br>' +
+          '• 当日买入的 ETF，T+1（下个交易日）才能卖出<br>' +
+          '• 如果成交价比填的低，差价会退回账户' +
+        '</div>' +
+      '</div>' +
+    '</div>' : '') +
+    '<div class="card">' +
+      '<div class="card-title">为什么不买其他品类？</div>' +
+      '<div style="font-size:13px;color:var(--text2);line-height:1.7">' +
+        excludedRows +
+        '<div><span class="cat-icon sm bg-hk" style="display:inline-flex;margin-right:6px;vertical-align:middle">HK</span><strong>港股</strong> — 已永久排除 (信号反向)</div>' +
+      '</div>' +
+    '</div>';
+}
+
+// ── Pending state also updates with correct amount ──
+function renderPending(totalCapital, tradeCount) {
+  const el = document.getElementById('pending-amount');
+  if (el) el.textContent = '¥' + totalCapital.toLocaleString();
+  const el2 = document.getElementById('pending-count');
+  if (el2) el2.textContent = tradeCount;
+}
+
+// ── UI Functions ──
+function applyState() {
+  ['home-new','home-firstbuy','home-pending','home-invested'].forEach(id => {
+    document.getElementById(id).classList.toggle('hide', id !== 'home-' + state);
+  });
+  ['port-empty','port-firstbuy','port-pending','port-full'].forEach(id => {
+    const match = { 'port-empty':'new','port-firstbuy':'firstbuy','port-pending':'pending','port-full':'invested' }[id];
+    document.getElementById(id).classList.toggle('hide', match !== state);
+  });
+}
+
+function switchTab(idx) {
+  pages.forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i===idx);
+    tabs[i].classList.toggle('active', i===idx);
+  });
+  window.scrollTo(0,0);
+}
+
+function toggleCat(el) {
+  const body = el.nextElementSibling;
+  document.querySelectorAll('.cat-body.open').forEach(b => { if(b!==body) b.classList.remove('open'); });
+  body.classList.toggle('open');
+}
+
+// ── State Transitions ──
+function generatePlan() {
+  readCommRate();
+  const input = document.querySelector('.modal-input');
+  const raw = input.value.replace(/[,，\s]/g, '') || '10000';
+  const amount = Math.max(Number(raw) || 10000, 1000);
+
+  const trades = generateTradeList(amount);
+  lastTrades = trades;
+  renderFirstBuy(amount, trades);
+
+  hideModal();
+  state = 'firstbuy';
+  applyState();
+  switchTab(1);
+}
+
+function confirmExecuted() {
+  if (!confirm('确认你已在对应APP完成全部下单？')) return;
+  const amountEl = document.getElementById('pending-amount');
+  const countEl = document.getElementById('pending-count');
+  if (amountEl && lastTrades.length) {
+    const total = lastTrades.reduce((s,t) => s + t.amount, 0);
+    amountEl.textContent = '¥' + total.toLocaleString();
+  }
+  if (countEl) countEl.textContent = lastTrades.length;
+  state = 'pending';
+  applyState();
+  window.scrollTo(0,0);
+}
+
+function cancelBuy() {
+  if (!confirm('确定撤销本次建仓指令？\n\n如果已经在APP下了部分单，请自行在APP中撤单。')) return;
+  state = 'new';
+  applyState();
+  switchTab(0);
+  window.scrollTo(0,0);
+}
+
+function goInvested() {
+  state = 'invested';
+  applyState();
+  window.scrollTo(0,0);
+}
+
+function copyTrades() {
+  const brokerName = BROKER_NAMES[brokerPref] || '国金证券';
+  const lines = ['【建仓指令】'];
+  lastTrades.forEach((t, i) => {
+    const platform = t.channel === 'exchange' ? `${brokerName}买入` : '天天基金申购';
+    const detail = t.shares ? t.shares + '份' : '¥' + t.amount.toLocaleString();
+    lines.push((i+1) + '. ' + platform + ' ' + t.code + ' ' + t.name + ' ' + detail);
+  });
+  const text = lines.join('\n');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('已复制到剪贴板'));
+  } else {
+    alert('请手动复制:\n\n' + text);
+  }
+}
+
+function showModal() {
+  document.getElementById('init-modal').classList.remove('hide');
+  document.querySelectorAll('#ch-toggle .ch-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ch === channelPref);
+  });
+  document.querySelectorAll('#broker-toggle .ch-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.broker === brokerPref);
+  });
+  const commInput = document.getElementById('comm-rate-input');
+  if (commInput) commInput.value = (brokerCommRate * 10000).toFixed(1);
+}
+function hideModal() { document.getElementById('init-modal').classList.add('hide'); }
+
+function setChannelPref(pref) {
+  channelPref = pref;
+  document.querySelectorAll('#ch-toggle .ch-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ch === pref);
+  });
+  const hint = document.getElementById('ch-hint');
+  if (hint) {
+    const hints = {
+      auto: '默认推荐模式：按预设优先级选择每个品类的最优基金，不区分场内场外。',
+      exchange: '场内 ETF 无 QDII 额度限制，按 100 份整数交易，最低佣金 5 元/笔。大资金 (3万+) 推荐场内。',
+      otc: '场外基金按金额申购，无整手限制，适合小资金。申购费率约 0.08~0.12%，T+1 确认净值。',
+    };
+    hint.textContent = hints[pref] || hints.auto;
+  }
+}
+
+function setBrokerPref(pref) {
+  brokerPref = pref;
+  document.querySelectorAll('#broker-toggle .ch-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.broker === pref);
+  });
+  const commInput = document.getElementById('comm-rate-input');
+  if (commInput) {
+    const defaultWan = (BROKER_DEFAULT_COMM[pref] * 10000).toFixed(1);
+    commInput.value = defaultWan;
+  }
+}
+
+function readCommRate() {
+  const commInput = document.getElementById('comm-rate-input');
+  if (commInput) {
+    const wan = parseFloat(commInput.value);
+    if (!isNaN(wan) && wan > 0 && wan < 100) {
+      brokerCommRate = wan / 10000;
+    }
+  }
+}
+
+// ── localStorage 持久化 ──
+const STORAGE_KEY = 'qdii_user_settings';
+
+function saveSettings() {
+  const settings = {
+    channelPref, brokerPref, brokerCommRate,
+    state,
+    investAmount: lastTrades.length ? lastTrades.reduce((s,t) => s + t.amount, 0) : 0,
+    savedAt: new Date().toISOString(),
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch(e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s.channelPref) channelPref = s.channelPref;
+    if (s.brokerPref) {
+      brokerPref = s.brokerPref;
+      brokerCommRate = s.brokerCommRate || BROKER_DEFAULT_COMM[brokerPref];
+    }
+    if (s.brokerCommRate) brokerCommRate = s.brokerCommRate;
+    // 注意：index.html 的状态恢复需要在数据解密后才能做
+    // 这里只恢复偏好设置，状态在 applyData 后恢复
+  } catch(e) {}
+}
+
+// 在状态变更时自动保存
+const _origApplyState = applyState;
+applyState = function() {
+  _origApplyState();
+  saveSettings();
+};
+
+// ── Service Worker (PWA) ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ── Init ──
+loadSettings();
+initApp();
+</script>
+
+</body>
+</html>
